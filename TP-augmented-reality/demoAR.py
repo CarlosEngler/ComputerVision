@@ -132,7 +132,7 @@ def main():
                     # the corresponding object point coordinates each time
                     points2d.append(corners)
                     points3d.append(object_points)
-                    ret_calibrate, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(points3d, points2d, gray.shape[::-1],None,None)
+                    ret_calibrate, camera_mtx, dist, rvecs, tvecs = cv2.calibrateCamera(points3d, points2d, gray.shape[::-1],None,None)
 
                     # show frames used for calibration as inverted
                     image = cv2.bitwise_not(image)
@@ -143,7 +143,7 @@ def main():
             else:
                 # now that camera is calibrated, we can estimate extrinsics
                 # TODO 2.2  find rotation and translation vectors.
-                ret, rotation_vectors, translation_vectors, _ = ...
+                ret, rotation_vectors, translation_vectors, _ = cv2.solvePnPRansac()
 
                 # TODO 2.3 project 3D points to image using estimated parameters
                 projected_points, jacobian = ...
@@ -162,3 +162,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+#points3d, points2d, camera_mtx, dist, rvecs, tvecs, True, 30
