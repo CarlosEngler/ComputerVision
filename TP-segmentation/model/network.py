@@ -65,20 +65,16 @@ class HourGlass(Module):
         self.enc_blocks = ModuleList([Block(enc_channels[i], enc_channels[i+1])
                                      for i in range(len(enc_channels) - 1)])
         # TODO: prepare pooling
-        self.pool = MaxPool2d(3, 1, 1)
-
+        self.prepool = MaxPool2d(kernel_size = 2, stride = 2)
         # initialize decoder # channels, upsampler blocks, and decoder blocks
         self.channels = dec_channels
         self.dec_blocks = ModuleList(
             [Block(dec_channels[i], dec_channels[i + 1])
-             for i in range(len(dec_channels) - 1)]) 
+             for i in range(len(dec_channels) - 1)])
         # TODO: prepare upconvolutions
-        
-        self.upconv = []
-
-        for i in range(len(self.channels) - 1):
-            self.upconv[i] = ConvTranspose2d(in_channels=dec_channels[i+1], out_channels=dec_channels[i+1], kernel_size=3, stride=1)
-        
+        self.upconvs = ModuleList(
+            [ConvTranspose2d(dec_channels[i], dec_channels[i], kernel_size = 2, stride = 2)
+             for i in range(len(dec_channels) - 1)])
     
     def forward(self, x):
         # loop through the encoder blocks
@@ -87,16 +83,15 @@ class HourGlass(Module):
             # the outputs, and then apply maxpooling on the output
             x = block(x)
             # TODO: pooling
-            x = self.pool(x)
-
-
+            x = self.prepool(x)
+        print("bottleneck:", x.shape)
         # decoder: loop through the number of channels
         for i in range(len(self.channels) - 1):
             # pass the inputs through the upsampler blocks
-            x = self.dec_blocks[i](x)
             # TODO: upconvolutions
-            x = self.upconv[i](x)
+            x = self.upconvs[i](x)
+            x = self.dec_blocks[i](x)
+        #
         # return the final decoder output
         return x
-
     
